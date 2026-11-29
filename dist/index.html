@@ -148,11 +148,11 @@
         <div id="history"></div>
         <div class="code-panel">
           <label for="seed">도시 코드</label>
-          <div class="seed-row">
-            <input id="seed" maxlength="40" /><button id="apply-seed">
+          <form id="seed-form" class="seed-row">
+            <input id="seed" enterkeyhint="go" maxlength="40" /><button id="apply-seed" type="submit">
               같은 도시 시작
             </button>
-          </div>
+          </form>
           <button id="clear">내 기록 초기화</button>
         </div>
       </section>

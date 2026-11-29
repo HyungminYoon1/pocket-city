@@ -202,7 +202,7 @@ test("actual UI callbacks publish only a persisted independent victory, never pr
 });
 test("UI resume preserves an actual v2 city and reset removes only own private record and aggregate entry", () => {
   const ui = boot();
-  ui.elements.scenario.value = "garden"; ui.elements["apply-seed"].onclick();
+  ui.elements.scenario.value = "garden"; ui.elements["seed-form"].onsubmit({preventDefault() {}});
   play(ui, plans.garden.slice(0, 11));
   const before = ui.storage.data.get(campaign.RECORD_KEY), reloaded = boot(ui.storage);
   assert.equal(reloaded.elements.resume.hidden, false);

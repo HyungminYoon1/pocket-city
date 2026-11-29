@@ -11,7 +11,7 @@ const primaryFlow=async(page,outDir)=>{
  await page.setViewportSize({width:1440,height:1000});
  await page.locator('#scenario').selectOption('foundations');await page.locator('#seed').fill('lesson');await page.locator('#apply-seed').click();
  const first=await page.locator('#city-name').innerText();
- await page.locator('#seed').fill('잘못된코드');await page.locator('#apply-seed').click();
+ await page.locator('#seed').fill('잘못된코드');await page.locator('#seed').press('Enter');
  ok((await page.locator('#notice').innerText()).includes('도전 코드')&&await page.locator('#city-name').innerText()===first,'invalid code preserves city');
  await page.locator('#seed').fill('lesson');await page.locator('#apply-seed').click();
  await page.locator('#offers button').first().click();

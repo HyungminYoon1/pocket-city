@@ -238,7 +238,14 @@ function newGame(seed, scenario = $("scenario").value) {
   record.current = null; resumeState = null; $("resume").hidden = true; start(seed, scenario); save();
 }
 $("new-city").onclick = () => newGame(freshSeed());
-$("apply-seed").onclick = () => { try { newGame(cleanSeed($("seed").value)); } catch (e) { announce(e.message); } };
+$("seed-form").onsubmit = (event) => {
+  event.preventDefault();
+  try {
+    newGame(cleanSeed($("seed").value));
+  } catch (error) {
+    announce(error.message);
+  }
+};
 $("resume").onclick = () => {
   if (resumeState) {
     state = resumeState; selected = 0; $("scenario").value = state.scenario; $("resume").hidden = true; render();
