@@ -255,3 +255,24 @@ test("failed reset preserves saved progress and reports failure; failed new-city
   ui.elements["new-city"].onclick();
   assert.match(ui.elements.notice.textContent, /저장할 수 없습니다/);
 });
+
+test("reopening a saved city shows its board and protects its next turn", () => {
+  const first = boot();
+  first.elements.seed.value = "persisted-city";
+  first.elements["seed-form"].onsubmit({ preventDefault() {} });
+  first.elements.pass.onclick(); first.elements.pass.onclick();
+  const before = first.storage.data.get(campaign.RECORD_KEY);
+  let prompts = 0;
+  const second = boot(first.storage, () => { prompts++; return false; });
+  assert.equal(second.elements.seed.value, "persisted-city");
+  assert.equal(second.elements.turn.textContent, first.elements.turn.textContent);
+  assert.equal(second.elements.budget.textContent, first.elements.budget.textContent);
+  assert.equal(first.storage.data.get(campaign.RECORD_KEY), before);
+  second.elements["new-city"].onclick();
+  assert.equal(prompts, 1);
+  assert.equal(first.storage.data.get(campaign.RECORD_KEY), before);
+  second.elements.pass.onclick();
+  const saved = JSON.parse(first.storage.data.get(campaign.RECORD_KEY)).current;
+  assert.equal(saved.seed, "persisted-city");
+  assert.equal(saved.actions.length, 3);
+});

@@ -246,11 +246,17 @@ $("seed-form").onsubmit = (event) => {
     announce(error.message);
   }
 };
+function showSavedCity() {
+  state = resumeState;
+  selected = 0;
+  $("scenario").value = state.scenario;
+  render();
+  $("status").textContent = "저장된 도시를 이어갑니다.";
+}
 $("resume").onclick = () => {
-  if (resumeState) {
-    state = resumeState; selected = 0; $("scenario").value = state.scenario; $("resume").hidden = true; render();
-    $("status").textContent = "저장된 도시를 이어갑니다.";
-  }
+  if (!resumeState) return;
+  $("resume").hidden = true;
+  showSavedCity();
 };
 $("clear").onclick = () => {
   if (confirm("캠페인 업적, 최근 완료 기록, 저장된 진행을 삭제할까요?")) {
@@ -268,5 +274,6 @@ tool("start_city", "새 도시 시작 · 진행 중 판 초기화", {
   record.current = null; resumeState = null; $("resume").hidden = true; start(seed, scenario); save();
   return { seed: state.seed, scenario: state.scenario, version: RULE_VERSION, turn: state.turn, budget: state.budget };
 });
-start();
+if (resumeState) showSavedCity();
+else start();
 if (storageMessage) announce(storageMessage);
