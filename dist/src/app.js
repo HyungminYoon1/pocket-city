@@ -1,9 +1,17 @@
 import { $, freshSeed, cleanSeed, announce, tool } from "./core.js";
 import { BUILDINGS, MAX_TURNS, RULE_VERSION, SCENARIOS, createCity, offers, evaluateCity, goals, scenarioFeedback, place, pass, replay } from "./model.js";
 import { emptyRecord, completedCount, recommendedScenario, recordTurn } from "./campaign.js";
-import { loadRecord, saveRecord, clearRecord } from "./storage.js";
+import { loadRecord, saveRecord, clearRecord, cityGuard } from "./storage.js";
 import { reportCompletion, clearProgress } from "./progress.js";
 let storageMessage = "";
+const guardCity = cityGuard();
+function editCity(action) {
+  return guardCity(action, () => {
+    const notice = "다른 탭에서 도시 기록이 바뀌어 이번 조작을 저장하지 않았습니다.";
+    announce(notice);
+    if (confirm(notice + " 최신 기록을 불러올까요?")) location.reload();
+  });
+}
 let record = loadRecord(undefined, message => { storageMessage = message; });
 let state, selected = 0, resumeState = null;
 const planningChallenges = {
@@ -230,10 +238,16 @@ function update(next) {
 }
 function build(index) {
   if (state.outcome !== "playing") return;
-  try { update(place(state, index, selected)); } catch (e) { $("status").textContent = e.message; }
+  const offer = selected;
+  return editCity(() => {
+    try { update(place(state, index, offer)); } catch (e) { $("status").textContent = e.message; }
+  });
 }
-$("pass").onclick = () => { if (state.outcome === "playing") update(pass(state)); };
+$("pass").onclick = () => editCity(() => { if (state.outcome === "playing") update(pass(state)); });
 function newGame(seed, scenario = $("scenario").value) {
+  return editCity(() => replaceCity(seed, scenario));
+}
+function replaceCity(seed, scenario) {
   if (state && state.turn > 0 && state.outcome === "playing" && !confirm("진행 중인 도시 대신 새 도시를 시작할까요?")) return;
   record.current = null; resumeState = null; $("resume").hidden = true; start(seed, scenario); save();
 }
@@ -258,21 +272,23 @@ $("resume").onclick = () => {
   $("resume").hidden = true;
   showSavedCity();
 };
-$("clear").onclick = () => {
+$("clear").onclick = () => editCity(() => {
   if (confirm("캠페인 업적, 최근 완료 기록, 저장된 진행을 삭제할까요?")) {
     if (!clearRecord()) { announce("도시 기록을 삭제할 수 없습니다."); return; }
     const summaryCleared = clearProgress();
     record = emptyRecord(); resumeState = null; $("resume").hidden = true; start();
     announce(summaryCleared ? "도시 기록을 삭제했습니다." : "도시 기록은 삭제했지만 갤러리 완료 표시를 삭제할 수 없습니다.");
   }
-};
+});
 tool("start_city", "새 도시 시작 · 진행 중 판 초기화", {
   type: "object", properties: { seed: { type: "string", maxLength: 40 }, scenario: { type: "string", enum: Object.keys(SCENARIOS) } }, required: ["seed"], additionalProperties: false,
 }, input => {
   const seed = cleanSeed(input?.seed), scenario = input?.scenario ?? "foundations";
   if (!Object.hasOwn(SCENARIOS, scenario)) throw Error("Invalid scenario");
-  record.current = null; resumeState = null; $("resume").hidden = true; start(seed, scenario); save();
-  return { seed: state.seed, scenario: state.scenario, version: RULE_VERSION, turn: state.turn, budget: state.budget };
+  return editCity(() => {
+    record.current = null; resumeState = null; $("resume").hidden = true; start(seed, scenario); save();
+    return { seed: state.seed, scenario: state.scenario, version: RULE_VERSION, turn: state.turn, budget: state.budget };
+  });
 });
 if (resumeState) showSavedCity();
 else start();

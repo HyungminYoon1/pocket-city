@@ -24,3 +24,23 @@ export function saveRecord(record, storage) {
 export function clearRecord(storage) {
   try { storage ??= globalThis.localStorage; storage.removeItem(RECORD_KEY); return true; } catch { return false; }
 }
+
+// A city is a single replay. Never splice actions from separate branches.
+export function cityGuard(storage) {
+  function snapshot() {
+    try { return (storage ?? globalThis.localStorage).getItem(RECORD_KEY); }
+    catch { return undefined; }
+  }
+  let observed = snapshot();
+  return function run(action, conflict) {
+    function check() {
+      const latest = snapshot();
+      if (latest !== undefined && latest !== observed) return conflict();
+      const result = action();
+      observed = snapshot();
+      return result;
+    }
+    const locks = globalThis.navigator?.locks;
+    return locks ? locks.request(RECORD_KEY, check) : check();
+  };
+}

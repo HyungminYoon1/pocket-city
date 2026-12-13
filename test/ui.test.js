@@ -60,6 +60,7 @@ function boot(storage = memoryStorage(), confirm = () => true) {
   assert.equal((source.match(/^import /gm) || []).length, 5);
   runInNewContext(source.replace(/^import .*;\r?\n/gm, ""), {
     ...model, ...campaign, document, $: id => elements[id], cleanSeed, freshSeed: () => "lesson",
+    cityGuard: () => storageBoundary.cityGuard(storage),
     loadRecord: (_, onIssue) => storageBoundary.loadRecord(storage, onIssue),
     saveRecord: record => storageBoundary.saveRecord(record, storage),
     clearRecord: () => storageBoundary.clearRecord(storage),
@@ -275,4 +276,19 @@ test("reopening a saved city shows its board and protects its next turn", () => 
   const saved = JSON.parse(first.storage.data.get(campaign.RECORD_KEY)).current;
   assert.equal(saved.seed, "persisted-city");
   assert.equal(saved.actions.length, 3);
+});
+
+test("an older tab cannot rewind, replace or erase a newer city", () => {
+  const a = boot();
+  a.elements.pass.onclick();
+  const b = boot(a.storage, () => false);
+  a.elements.pass.onclick(); a.elements.pass.onclick();
+  const latest = a.storage.data.get(campaign.RECORD_KEY);
+  b.elements.pass.onclick();
+  assert.equal(a.storage.data.get(campaign.RECORD_KEY), latest);
+  assert.equal(b.elements.turn.textContent, "02");
+  assert.match(b.elements.notice.textContent, /다른 탭/);
+  a.elements.clear.onclick();
+  b.elements.pass.onclick();
+  assert.equal(a.storage.data.has(campaign.RECORD_KEY), false);
 });
