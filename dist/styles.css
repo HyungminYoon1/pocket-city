@@ -398,6 +398,7 @@ main {
   line-height: 1.8;
   min-height: 5rem;
 }
+#turn-warning { color: #943c0b; background: #fff2dc; padding: 10px; border-radius: 8px; }
 .planning #pass {
   width: 100%;
   font-size: 0.875rem;
@@ -542,7 +543,7 @@ footer {
   .map-head { order: 2; }
   .map-frame { order: 3; }
   .preview { order: 4; min-height: 0; padding: 0; }
-  .planning #pass { order: 5; }
+  .planning #pass, #turn-warning { order: 5; }
   #status { order: 6; margin: 0; }
   #endgame { order: 7; }
   .feedback { order: 8; }
