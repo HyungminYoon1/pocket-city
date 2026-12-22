@@ -3,8 +3,14 @@ import { RULE_VERSION } from "./model.js";
 
 export function loadRecord(storage, onIssue = () => {}) {
   try {
-    storage ??= globalThis.localStorage;
-    const raw = storage.getItem(RECORD_KEY);
+    let raw;
+    try {
+      storage ??= globalThis.localStorage;
+      raw = storage.getItem(RECORD_KEY);
+    } catch {
+      onIssue("저장 권한을 확인하세요. 지금은 이 탭에서만 진행할 수 있습니다.", true);
+      return emptyRecord();
+    }
     if (!raw) return emptyRecord();
     if (raw.length > RECORD_LIMIT) throw Error("Record too large");
     const saved = JSON.parse(raw), record = normalizeRecord(saved);

@@ -12,7 +12,11 @@ function editCity(action) {
     if (confirm(notice + " 최신 기록을 불러올까요?")) location.reload();
   });
 }
-let record = loadRecord(undefined, message => { storageMessage = message; });
+let storageBlocked = false;
+let record = loadRecord(undefined, (message, blocked) => {
+  storageMessage = message;
+  storageBlocked = !!blocked;
+});
 let state, selected = 0, resumeState = null;
 const planningChallenges = {
   foundations: "확장 순서를 비교하세요. 같은 코드로 주택을 먼저 짓는 계획과 도로·발전소·상점을 먼저 확보하는 계획을 각각 실행하고, 8턴 점검의 신뢰·수입·단절을 기록하세요. 4턴 부담 유예가 끝난 뒤에도 버틸 수 있는 이유를 설명해 보세요.",
@@ -306,4 +310,5 @@ tool("start_city", "새 도시 시작 · 진행 중 판 초기화", {
 });
 if (resumeState) showSavedCity();
 else start();
+if (storageBlocked) $("storage-mode").textContent = "저장 불가 · 이 탭에서만 유지";
 if (storageMessage) announce(storageMessage);
