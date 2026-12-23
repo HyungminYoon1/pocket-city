@@ -266,7 +266,11 @@ function newGame(seed, scenario = $("scenario").value) {
   return editCity(() => replaceCity(seed, scenario));
 }
 function replaceCity(seed, scenario) {
-  if (state && state.turn > 0 && state.outcome === "playing" && !confirm("진행 중인 도시 대신 새 도시를 시작할까요?")) return;
+  if (state && state.turn > 0 && state.outcome === "playing" && !confirm("진행 중인 도시 대신 새 도시를 시작할까요?")) {
+    $("seed").value = state.seed;
+    $("scenario").value = state.scenario;
+    return;
+  }
   record.current = null; resumeState = null; $("resume").hidden = true; start(seed, scenario); save(); records();
 }
 $("new-city").onclick = () => newGame(freshSeed());
