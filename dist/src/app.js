@@ -57,6 +57,7 @@ function save() {
 }
 function start(seed = freshSeed(), scenario = $("scenario").value) {
   state = createCity(cleanSeed(seed), scenario);
+  $("seed").value = state.seed;
   selected = 0;
   $("scenario").value = scenario;
   $("status").textContent = "건물 선택 → 빈 땅 건설. 4턴까지 부담 0 · 6턴까지 서비스·환경 부담 유예.";
@@ -113,7 +114,6 @@ function render() {
   const m = evaluateCity(state), scenario = SCENARIOS[state.scenario], done = state.outcome !== "playing";
   showMetrics(m);
   $("turn").textContent = String(Math.min(MAX_TURNS, state.turn + (done ? 0 : 1))).padStart(2, "0");
-  $("seed").value = state.seed;
   $("city-name").textContent = "도시 " + state.seed.slice(0, 18);
   $("mission-title").textContent = scenario.name;
   $("mission-copy").textContent = scenario.subtitle;
@@ -292,6 +292,7 @@ $("seed-form").onsubmit = (event) => {
 };
 function showSavedCity() {
   state = resumeState;
+  $("seed").value = state.seed;
   selected = 0;
   $("scenario").value = state.scenario;
   render();
