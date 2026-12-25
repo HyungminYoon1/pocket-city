@@ -151,15 +151,7 @@ function render() {
     }
     b.onclick = event => {
       if (!$("city").contains(b)) return;
-      if (cell.building) preview(i);
-      else {
-        build(i);
-        if (event.detail === 0 && state.outcome === "playing") {
-          const next = state.board.findIndex((c, j) => j > i && c.terrain === "land" && !c.building);
-          const fallback = state.board.findIndex(c => c.terrain === "land" && !c.building);
-          if (next >= 0 || fallback >= 0) $("city").children[next >= 0 ? next : fallback].focus();
-        }
-      }
+      else build(i, event.detail === 0 ? b : null);
     };
     b.onpointerenter = b.onfocus = b.onpointerleave = b.onblur = refreshPreview;
     $("city").append(b);
@@ -254,11 +246,27 @@ function update(next) {
   $("status").textContent = "수입 " + last.income + " − 유지비 " + last.upkeep + " · 신뢰 " + signed(last.trustDelta) + (last.debt ? " · 미지급 비용 " + last.debt + " (비용당 신뢰 −3)" : "") + (last.event ? " · " + SCENARIOS[state.scenario].event.name + " 시작" : "") + (last.checkpoint ? last.checkpoint.met ? " · 점검 통과: 예산 +4" : " · 점검 미달: 신뢰 −12" : "");
   render();
 }
-function build(index) {
+function build(index, keyboardTarget) {
   if (state.outcome !== "playing") return;
-  const offer = selected;
+  const offer = selected, originalFocus = document.activeElement;
   return editCity(() => {
-    try { update(place(state, index, offer)); } catch (e) { $("status").textContent = e.message; }
+    if (keyboardTarget && !$("city").contains(keyboardTarget)) return;
+    const follow = keyboardTarget && document.activeElement === originalFocus;
+    try { update(place(state, index, offer)); }
+    catch (e) { $("status").textContent = e.message; return; }
+    // The storage lock can defer the turn. Focus the new board after it renders.
+    if (!follow) return;
+    if (state.outcome !== "playing") {
+      const result = $("endgame").querySelector("h2");
+      result.tabIndex = -1;
+      result.focus();
+      return;
+    }
+    const empty = cell => cell.terrain === "land" && !cell.building;
+    const next = state.board.findIndex((cell, i) => i > index && empty(cell));
+    const target = next >= 0 ? next : state.board.findIndex(empty);
+    if (target >= 0) $("city").children[target].focus();
+    else $("pass").focus();
   });
 }
 $("pass").onclick = () => editCity(() => { if (state.outcome === "playing") update(pass(state)); });

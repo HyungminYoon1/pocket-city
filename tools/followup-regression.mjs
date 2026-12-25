@@ -23,4 +23,19 @@ export const checks = {
     await page.reload();
     assert.equal(await input.inputValue(), "test-case");
   },
+  async G08(page) {
+    await page.locator("#seed").fill("TEST2026");
+    await page.locator("#apply-seed").click();
+    await page.waitForFunction(() => document.getElementById("seed").value === "TEST2026");
+    await page.locator(".plot.empty:enabled").nth(5).focus();
+    for (const [key,turn] of [["Enter","02"],["Space","03"]]) {
+      const next = await page.evaluate(() => {
+        const free = Array.from(document.querySelectorAll(".plot.empty:enabled"));
+        return free[free.indexOf(document.activeElement)+1].getAttribute("aria-label");
+      });
+      await page.keyboard.press(key);
+      await page.waitForFunction(n => document.getElementById("turn").textContent === n,turn);
+      assert.equal(await page.evaluate(() => document.activeElement.getAttribute("aria-label")),next);
+    }
+  },
 };
